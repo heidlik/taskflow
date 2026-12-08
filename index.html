@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f8f7ff">
+<title>TaskFlow — SOFT STUDIO | адаптивная версия</title>
+<style>
+:root{--bg:#f8f7ff;--surface:rgba(255,255,255,.82);--solid:#fff;--text:#171525;--muted:#777489;--line:rgba(87,75,130,.14);--purple:#7938ee;--blue:#477cff;--soft:#f0ebff;--input:#fff;--shadow:0 12px 35px rgba(67,43,130,.08)}
+body.dark{--bg:#11101a;--surface:rgba(30,28,43,.9);--solid:#1e1c2b;--text:#f6f3ff;--muted:#aaa5bc;--line:rgba(210,197,255,.14);--purple:#ad82ff;--blue:#6e9cff;--soft:#302747;--input:#171522;--shadow:0 12px 35px rgba(0,0,0,.24)}
+*{box-sizing:border-box}#overview,#addTaskPanel,#calendarPanel,#tasksPanel{scroll-margin-top:18px}body{margin:0;min-height:100vh;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Arial,sans-serif;transition:background .25s,color .25s}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 82% 5%,rgba(119,65,255,.13),transparent 35%),radial-gradient(ellipse at 5% 42%,rgba(72,133,255,.09),transparent 32%)}
+.wrap{width:min(1120px,calc(100% - 36px));margin:auto}nav{height:74px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);gap:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.04em}.logo-mark{width:37px;height:37px;border-radius:12px;background:linear-gradient(135deg,var(--purple),var(--blue));display:grid;place-items:center;color:#fff;font-size:19px;box-shadow:0 7px 18px #8049ef40}.logo small{display:block;color:var(--muted);font-size:10px;letter-spacing:.13em}
+.nav-right{display:flex;align-items:center;gap:9px}.theme-btn,.ghost{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:12px;padding:10px 12px;cursor:pointer;font-size:12px}
+.hero{padding:48px 0 25px;display:grid;grid-template-columns:1.15fr .85fr;align-items:center;gap:25px}.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface);border-radius:30px;color:var(--muted);font-size:11px}.dot{width:7px;height:7px;border-radius:50%;background:var(--purple);box-shadow:0 0 12px var(--purple)}
+h1{font-size:clamp(40px,6vw,68px);line-height:.98;letter-spacing:-.065em;margin:18px 0 14px}.gradient{background:linear-gradient(100deg,var(--purple),var(--blue));-webkit-background-clip:text;background-clip:text;color:transparent}.hero p{color:var(--muted);font-size:14px;line-height:1.65;max-width:470px;margin:0}
+.hero-art{min-height:210px;border:1px solid var(--line);border-radius:27px;background:linear-gradient(135deg,rgba(132,75,245,.13),rgba(67,133,255,.12)),var(--surface);box-shadow:var(--shadow);position:relative;overflow:hidden;display:grid;place-items:center}.orb{position:absolute;width:190px;height:190px;border-radius:50%;background:linear-gradient(135deg,#9b5bff,#477cff);opacity:.8}.art-card{position:relative;width:72%;max-width:280px;background:rgba(255,255,255,.88);color:#171525;border-radius:18px;padding:17px;box-shadow:0 20px 55px #3d237b35;transform:rotate(-5deg)}.art-top,.art-bottom{display:flex;justify-content:space-between;color:#777;font-size:10px}.art-title{font-size:23px;font-weight:800;letter-spacing:-.05em;margin:17px 0 11px}.progress{height:7px;border-radius:10px;background:#e8e3f5;overflow:hidden}.progress span{display:block;width:72%;height:100%;background:linear-gradient(90deg,#8c45ef,#477cff);border-radius:10px}.art-bottom{margin-top:9px}
+.kicker{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--purple);font-weight:800}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:24px 0 14px}h2{font-size:clamp(24px,3vw,32px);letter-spacing:-.05em;margin:5px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:10px 0 18px}.stat,.panel,.task-card{background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(14px)}.stat{border-radius:18px;padding:16px;display:flex;align-items:center;gap:12px}.stat-icon{width:40px;height:40px;border-radius:13px;background:var(--soft);display:grid;place-items:center}.stat strong{display:block;font-size:25px;letter-spacing:-.05em}.stat span{font-size:11px;color:var(--muted)}
+.workspace{display:grid;grid-template-columns:.82fr 1.18fr;gap:14px;align-items:start}.panel{border-radius:21px;padding:19px;margin-bottom:14px}.panel h3{margin:5px 0 15px;font-size:16px;letter-spacing:-.03em}
+label{display:block;color:var(--muted);font-size:11px;margin:12px 0 6px}input,select{width:100%;min-width:0;background:var(--input);border:1px solid var(--line);border-radius:11px;padding:11px 12px;color:var(--text);font:inherit;outline:none}input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #8c55ef20}
+.password-wrap{display:flex;gap:7px;align-items:center}.password-wrap input{flex:1;min-width:0}.password-toggle{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:10px;padding:10px 11px;cursor:pointer;font:inherit;font-size:11px;white-space:nowrap}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.primary{border:0;border-radius:11px;background:linear-gradient(100deg,var(--purple),var(--blue));color:#fff;font-weight:750;padding:12px 15px;cursor:pointer;box-shadow:0 8px 18px #7441dc30}.full{width:100%;margin-top:15px}
+.task-tools{display:flex;justify-content:space-between;gap:9px;align-items:center;margin-bottom:12px}.filters{display:flex;gap:5px;flex-wrap:wrap}.filter{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:30px;padding:7px 10px;font-size:11px;cursor:pointer}.filter.active{background:var(--soft);color:var(--purple);border-color:transparent;font-weight:750}.sort{width:auto;max-width:145px;padding:8px;font-size:11px}
+.task-list{display:grid;gap:8px}.task-card{border-radius:14px;padding:12px;display:flex;align-items:flex-start;gap:10px;box-shadow:none}.check{width:18px;height:18px;accent-color:var(--purple);margin-top:2px;flex:none}.task-main{flex:1;min-width:0}.task-title{font-size:13px;font-weight:700;overflow-wrap:anywhere}.task-card.done .task-title{text-decoration:line-through;color:var(--muted)}.task-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:7px;color:var(--muted);font-size:10px}.priority,.category{display:inline-flex;align-items:center;border-radius:30px;padding:4px 8px;font-size:10px;font-weight:750}.priority.high{background:#ffebee;color:#d83c54}.priority.medium{background:#fff4df;color:#b87912}.priority.low{background:#e8f7ef;color:#218653}body.dark .priority.high{background:#512632;color:#ff9dad}body.dark .priority.medium{background:#4b3b22;color:#ffd17d}body.dark .priority.low{background:#1d4434;color:#8ce0b2}.category{background:var(--soft);color:var(--purple)}.task-actions{display:flex;gap:5px;align-items:center}.edit{border:1px solid var(--line);background:var(--input);color:var(--muted);border-radius:8px;padding:5px 8px;cursor:pointer;font-size:11px}.delete{border:0;background:transparent;color:var(--muted);font-size:19px;cursor:pointer;padding:0 4px}.empty{text-align:center;padding:24px 8px;color:var(--muted);font-size:12px}.dialog-backdrop{position:fixed;inset:0;background:#100c20a8;display:none;place-items:center;padding:18px;z-index:10}.dialog-backdrop.open{display:grid}.dialog{width:min(440px,100%);background:var(--solid);border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 24px 80px #0004}.dialog h3{margin:0 0 12px}.dialog-actions{display:flex;gap:9px;margin-top:16px}.dialog-actions>*{flex:1}
+.search{margin-bottom:10px}.calendar-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}.calendar-head strong{font-size:14px}.month-nav{display:flex;gap:5px}.month-nav button{border:1px solid var(--line);background:var(--input);color:var(--text);border-radius:9px;padding:6px 10px;cursor:pointer}.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.day-name{text-align:center;color:var(--muted);font-size:10px;padding:5px 0}.day{min-height:37px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);position:relative;cursor:pointer;font-size:11px}.day.muted-day{color:var(--muted);opacity:.45}.day.today{border-color:var(--purple)}.day.selected{background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff}.day.has-task:after{content:"";position:absolute;bottom:4px;left:50%;transform:translateX(-50%);width:4px;height:4px;border-radius:50%;background:var(--purple)}.day.selected.has-task:after{background:white}
+.calendar-note{font-size:11px;color:var(--muted);margin:10px 0 0}.hint{font-size:10px;line-height:1.5;color:var(--muted);margin:10px 0 0}.footer{padding:25px 0;color:var(--muted);font-size:10px;letter-spacing:.12em;display:flex;justify-content:space-between;border-top:1px solid var(--line);margin-top:20px}
+
+.subtasks{margin-top:9px;display:grid;gap:6px}.subtask-row{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}.subtask-row input{width:14px;height:14px;accent-color:var(--purple)}.subtask-row.done span{text-decoration:line-through;opacity:.65}.subtask-tools{display:flex;gap:6px;margin-top:7px}.subtask-tools button{font-size:10px;padding:5px 8px}.utility-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.task-note{font-size:11px;color:var(--muted);margin-top:7px;white-space:pre-wrap;overflow-wrap:anywhere}.task-order{display:flex;flex-direction:column;gap:3px}.task-order button{border:1px solid var(--line);background:var(--input);color:var(--muted);border-radius:6px;padding:2px 6px;cursor:pointer;font-size:10px}.archive-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.utility-actions button{flex:1;min-width:130px}.mobile-nav{display:none}
+@media(max-width:780px){
+ body{padding-bottom:82px}
+ .mobile-nav{position:fixed;z-index:20;left:12px;right:12px;bottom:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px;background:var(--solid);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 40px #17102b30;backdrop-filter:blur(18px)}
+ .mobile-nav button{border:0;background:transparent;color:var(--muted);border-radius:12px;padding:8px 3px;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer}
+ .mobile-nav button span{font-size:17px;line-height:1}
+ .mobile-nav button.active{background:var(--soft);color:var(--purple);font-weight:800}
+}
+
+@media(max-width:780px){.hero{grid-template-columns:1fr;padding-top:35px}.hero-art{min-height:175px}.workspace{grid-template-columns:1fr}.wrap{width:min(100% - 26px,620px)}}
+@media(max-width:440px){nav{height:65px}.hero{padding-top:28px}.hero-art{min-height:160px}.stats{gap:7px}.stat{padding:10px;gap:7px}.stat-icon{width:32px;height:32px}.stat strong{font-size:21px}.stat span{font-size:10px}.panel{padding:15px}.task-tools{align-items:flex-start;flex-direction:column}.sort{max-width:none;width:100%}.footer{flex-direction:column;gap:8px}}
+
+.account-backdrop{position:fixed;inset:0;background:#100c20a8;display:none;place-items:center;padding:16px;z-index:30}
+.account-backdrop.open{display:grid}
+.account-dialog{width:min(460px,100%);max-height:min(88vh,760px);overflow:auto;background:var(--solid);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 80px #0005}
+.account-top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.account-close{border:1px solid var(--line);background:var(--input);color:var(--text);border-radius:10px;padding:7px 11px;cursor:pointer}
+.account-tabs{display:grid;grid-template-columns:1fr 1fr;gap:7px;background:var(--soft);padding:5px;border-radius:12px;margin:16px 0}
+.account-tabs button{border:0;background:transparent;color:var(--muted);padding:10px;border-radius:9px;cursor:pointer;font-weight:700}
+.account-tabs button.active{background:var(--solid);color:var(--purple);box-shadow:var(--shadow)}
+.account-note{font-size:12px;line-height:1.55;color:var(--muted);background:var(--soft);padding:12px;border-radius:12px;margin:12px 0}
+.account-profile{display:flex;align-items:center;gap:13px;padding:14px;background:var(--soft);border-radius:15px;margin:14px 0}
+.account-avatar{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,var(--purple),var(--blue));color:#fff;display:grid;place-items:center;font-size:20px;font-weight:800}
+.account-email{font-size:11px;color:var(--muted);overflow-wrap:anywhere}
+.account-actions{display:flex;gap:8px;margin-top:14px}
+.account-actions>*{flex:1}
+.account-status{font-size:11px;color:var(--muted);min-height:18px;margin-top:10px}
+@media(max-width:440px){.account-dialog{padding:17px}.nav-right>span{display:none}#accountBtn{padding:9px}}
+
+</style>
+
+<meta name="description" content="TaskFlow — планируй задачи и проекты в одном месте.">
+<meta name="theme-color" content="#7938ee">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="TaskFlow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+
+</head>
+<body>
+<div class="wrap">
+<nav><div class="logo"><div class="logo-mark">T</div><div>TaskFlow<small>SOFT STUDIO</small></div></div><div class="nav-right"><button class="ghost" id="accountBtn" type="button">Войти</button><span style="font-size:11px;color:var(--muted)">Твой личный помощник</span><button class="theme-btn" id="themeBtn">☾ Тёмная тема</button></div></nav>
+<section class="hero"><div><div class="eyebrow"><span class="dot"></span> PERSONAL PRODUCTIVITY</div><h1>Планы становятся <span class="gradient">действиями.</span></h1><p>Собирай задачи в одном месте, расставляй приоритеты и освобождай время для действительно важного.</p></div><div class="hero-art"><div class="orb"></div><div class="art-card"><div class="art-top"><span>TASKFLOW / TODAY</span><span>✦</span></div><div class="art-title">Маленькие шаги.<br>Большие цели.</div><div class="progress"><span></span></div><div class="art-bottom"><span>Твой прогресс</span><strong>72%</strong></div></div></div></section>
+<div class="section-head"><div><div class="kicker">YOUR WORKSPACE</div><h2>Твой обзор</h2></div></div>
+<section class="stats" id="overview"><div class="stat"><div class="stat-icon">◷</div><div><strong id="remaining">0</strong><span>Активных задач</span></div></div><div class="stat"><div class="stat-icon">✓</div><div><strong id="completed">0</strong><span>Выполнено</span></div></div><div class="stat"><div class="stat-icon">⚑</div><div><strong id="highCount">0</strong><span>Высокий приоритет</span></div></div></section>
+<div class="workspace">
+<section>
+<div class="panel" id="addTaskPanel"><div class="kicker">QUICK CREATE</div><h3>Новая задача</h3><form id="taskForm"><label for="taskInput">Название</label><input id="taskInput" maxlength="120" placeholder="Например, закончить проект" required><div class="two"><div><label for="taskPriority">Приоритет</label><select id="taskPriority"><option value="high">Высокий</option><option value="medium" selected>Средний</option><option value="low">Низкий</option></select></div><div><label for="taskCategory">Категория</label><select id="taskCategory"></select></div></div><button class="ghost" type="button" id="addCategoryBtn" style="width:100%;margin-top:9px">＋ Создать свою категорию</button><label for="taskProject">Проект (необязательно)</label><input id="taskProject" maxlength="40" placeholder="Например, запуск сайта"><div class="two"><div><label for="repeatSelect">Повтор</label><select id="repeatSelect"><option value="none">Не повторять</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option></select></div><div><label for="taskDate">Дата и время</label><input id="taskDate" type="datetime-local"></div></div><label style="display:flex;align-items:center;gap:8px"><input id="reminder" type="checkbox" checked style="width:16px;height:16px">Напомнить за 10 минут</label><button class="primary full" type="submit">＋ Добавить задачу</button></form><p class="hint">Для уведомлений разреши их показ в браузере. Напоминания проверяются, пока TaskFlow открыт.</p><button class="ghost" id="notifyBtn" style="width:100%;margin-top:9px">Включить уведомления</button></div>
+<div class="panel" id="calendarPanel"><div class="kicker">YOUR MONTH</div><h3>Календарь</h3><div class="calendar-head"><button class="month-nav" id="prevMonth" aria-label="Предыдущий месяц">‹</button><strong id="monthLabel"></strong><button class="month-nav" id="nextMonth" aria-label="Следующий месяц">›</button></div><div class="calendar-grid" id="calendar"></div><p class="calendar-note" id="calendarNote">Выбери день, чтобы посмотреть задачи.</p><button class="ghost" id="clearDate" style="width:100%;margin-top:9px">Показать все даты</button></div>
+</section>
+<section class="panel" id="tasksPanel"><div class="kicker">STAY FOCUSED</div><h3>Мои задачи</h3><input class="search" id="searchInput" type="search" placeholder="⌕  Поиск по задачам..."><div class="two" style="margin-bottom:10px"><select id="categoryFilter" aria-label="Фильтр по категории"><option value="">Все категории</option></select><select id="projectFilter" aria-label="Фильтр по проекту"><option value="">Все проекты</option></select></div><div class="task-tools"><div class="filters"><button class="filter active" data-filter="all">Все</button><button class="filter" data-filter="active">Активные</button><button class="filter" data-filter="done">Готово</button><button class="filter" data-filter="overdue">Просрочено</button></div><select class="sort" id="sortSelect"><option value="priority">По приоритету</option><option value="date">По сроку</option><option value="new">Сначала новые</option><option value="manual">Мой порядок</option></select></div><div class="task-list" id="taskList"></div></section>
+</div>
+<section class="panel" id="toolsPanel" style="margin-top:14px"><div class="kicker">TOOLS</div><h3>Инструменты</h3><p class="hint">Шаблоны помогут быстро создать набор задач. Экспорт сохранит резервную копию или позволит передать проект.</p><div class="two"><div><label for="templateSelect">Шаблон задач</label><select id="templateSelect"><option value="">Выбери шаблон</option><option value="study">Учебная неделя</option><option value="project">Запуск проекта</option><option value="content">Создание контента</option></select></div><div style="display:flex;align-items:end"><button class="primary" id="applyTemplate" type="button" style="width:100%">＋ Добавить шаблон</button></div></div><div class="two" style="margin-top:10px"><div><label for="customTemplateName">Название своего шаблона</label><input id="customTemplateName" maxlength="50" placeholder="Например, запуск магазина"></div><div style="display:flex;align-items:end"><button class="ghost" id="saveCustomTemplate" type="button" style="width:100%">Сохранить текущие задачи как шаблон</button></div></div><div id="templatePicker" class="panel" style="display:none;margin-top:10px;padding:14px;box-shadow:none">
+<label style="margin-top:0">Выбери задачи, которые войдут в шаблон</label>
+<div id="templateTaskChoices" style="display:grid;gap:7px;max-height:240px;overflow:auto"></div>
+<div class="two" style="margin-top:12px">
+<button class="ghost" id="cancelTemplateSelection" type="button">Отмена</button>
+<button class="primary" id="confirmCustomTemplate" type="button">Сохранить выбранные</button>
+</div></div><div class="two" style="margin-top:10px"><div><label for="customTemplateSelect">Мои шаблоны</label><select id="customTemplateSelect"><option value="">Выбери свой шаблон</option></select></div><div style="display:flex;align-items:end;gap:6px"><button class="ghost" id="applyCustomTemplate" type="button" style="flex:1">Применить</button><button class="ghost" id="deleteCustomTemplate" type="button">Удалить</button></div></div><div class="two" style="margin-top:10px"><div><label for="autoArchiveDays">Автоархив выполненных задач</label><select id="autoArchiveDays"><option value="0">Выключен</option><option value="7">Через 7 дней</option><option value="14">Через 14 дней</option><option value="30">Через 30 дней</option></select></div><div style="display:flex;align-items:end"><button class="ghost" id="undoAction" type="button" style="width:100%" disabled>↶ Отменить последнее удаление</button></div></div><div class="two" style="margin-top:10px"><div><label for="exportProject">Проект для передачи</label><select id="exportProject"><option value="">Все задачи</option></select></div><div><label>Импорт</label><button class="ghost" id="importBtn" type="button" style="width:100%">Импортировать файл</button><input id="importFile" type="file" accept=".json,application/json" hidden></div></div><div class="utility-actions"><button class="ghost" id="exportJson" type="button">↓ Резервная копия JSON</button><button class="ghost" id="exportCsv" type="button">↓ Скачать CSV</button><button class="ghost" id="shareProject" type="button">↗ Передать проект</button></div><p class="hint" id="toolsStatus" role="status">Передача проекта создаёт файл с его задачами. Для совместной работы в реальном времени понадобится отдельная настройка Supabase.</p></section>
+<section class="panel" id="archivePanel" style="margin-top:14px"><div class="kicker">YOUR HISTORY</div><h3>Архив задач</h3><div id="archiveList" class="task-list"><div class="empty">Архив пока пуст.</div></div></section>
+<section class="panel" id="analyticsPanel" style="margin-top:14px"><div class="kicker">YOUR PROGRESS</div><h3>Статистика</h3><div class="stats" style="margin:8px 0"><div class="stat"><div><strong id="weekDone">0</strong><span>За неделю</span></div></div><div class="stat"><div><strong id="monthDone">0</strong><span>За месяц</span></div></div><div class="stat"><div><strong id="overdueCount">0</strong><span>Просрочено</span></div></div></div><div style="display:flex;justify-content:space-between;gap:10px;font-size:11px;color:var(--muted);margin:12px 0 7px"><span>Общий прогресс</span><strong id="completionLabel">0%</strong></div><div class="progress" style="height:9px"><span id="completionBar" style="width:0%"></span></div><p class="hint" id="projectSummary">Создавай проекты при добавлении задач, чтобы отслеживать их отдельно.</p></section>
+<div class="dialog-backdrop" id="editBackdrop"><form class="dialog" id="editForm"><h3>Редактировать задачу</h3><label for="editTitle">Название</label><input id="editTitle" maxlength="120" required><div class="two"><div><label for="editPriority">Приоритет</label><select id="editPriority"><option value="high">Высокий</option><option value="medium">Средний</option><option value="low">Низкий</option></select></div><div><label for="editCategory">Категория</label><select id="editCategory"></select></div></div><label for="editProject">Проект (необязательно)</label><input id="editProject" maxlength="40" placeholder="Название проекта"><label for="editNotes">Заметка</label><textarea id="editNotes" rows="3" maxlength="1000" placeholder="Подробности, ссылки, материалы..."></textarea><label for="editDate">Дата и время</label><input id="editDate" type="datetime-local"><div class="two"><div><label for="editRepeat">Повтор</label><select id="editRepeat"><option value="none">Не повторять</option><option value="daily">Каждый день</option><option value="weekly">Каждую неделю</option><option value="monthly">Каждый месяц</option></select></div><div><label for="editReminder">Напоминание</label><select id="editReminder"><option value="yes">Включено</option><option value="no">Выключено</option></select></div></div><div class="dialog-actions"><button type="button" class="ghost" id="cancelEdit">Отмена</button><button type="submit" class="primary">Сохранить</button></div></form></div>
+
+
+<div class="account-backdrop" id="accountBackdrop" role="dialog" aria-modal="true" aria-labelledby="accountHeading">
+ <div class="account-dialog">
+  <div class="account-top"><div><div class="kicker">TASKFLOW ACCOUNT</div><h3 id="accountHeading" style="margin:5px 0 0">Личный кабинет</h3></div><button class="account-close" id="accountClose" type="button" aria-label="Закрыть">✕</button></div>
+  <div id="accountGuest">
+   <p class="hint">Войди или создай аккаунт, чтобы в будущем пользоваться задачами на разных устройствах.</p>
+   <div class="account-tabs"><button type="button" class="active" id="showLogin">Вход</button><button type="button" id="showSignup">Регистрация</button></div>
+   <form id="authForm">
+    <div id="nameField" style="display:none"><label for="authName">Как тебя зовут?</label><input id="authName" maxlength="40" autocomplete="name" placeholder="Имя"></div>
+    <label for="authEmail">Электронная почта</label><input id="authEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+    <label for="authPassword">Пароль</label>
+    <div class="password-wrap"><input id="authPassword" type="password" minlength="8" autocomplete="current-password" placeholder="Минимум 8 символов" required><button type="button" class="password-toggle" id="togglePassword" aria-label="Показать пароль" aria-pressed="false">Показать</button></div>
+    <button class="primary full" id="authSubmit" type="submit">Войти</button>
+   </form>
+   <div class="account-status" id="authStatus" role="status"></div>
+   <div class="account-note" id="backendNote">Регистрация и вход защищены Supabase. Чтобы создавать аккаунты без писем, владелец проекта должен отключить Confirm email в настройках Auth.</div>
+  </div>
+  <div id="accountSignedIn" style="display:none">
+   <div class="account-profile"><div class="account-avatar" id="profileAvatar">T</div><div style="min-width:0"><strong id="profileName">Пользователь</strong><div class="account-email" id="profileEmail"></div></div></div>
+   <div class="stats" style="margin:12px 0"><div class="stat"><div><strong id="profileTotal">0</strong><span>Всего задач</span></div></div><div class="stat"><div><strong id="profileDone">0</strong><span>Выполнено</span></div></div><div class="stat"><div><strong id="profileActive">0</strong><span>Активно</span></div></div></div>
+   <div class="account-note" id="syncStatus">Аккаунт подключён. Загружаем задачи из облака…</div>
+   <button class="ghost" id="signOutBtn" type="button" style="width:100%">Выйти из аккаунта</button>
+  </div>
+ </div>
+</div>
+
+<div class="mobile-nav" id="mobileNav" aria-label="Основная навигация">
+ <button class="active" data-target="overview"><span>⌂</span>Обзор</button>
+ <button data-target="addTaskPanel"><span>＋</span>Добавить</button>
+ <button data-target="calendarPanel"><span>▦</span>Календарь</button>
+ <button data-target="tasksPanel"><span>☷</span>Задачи</button>
+</div>
+<footer><span>TASKFLOW · SOFT STUDIO · V14</span><span>PLAN SMARTER. DO MORE.</span></footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $=id=>document.getElementById(id);
+let tasks=[];try{tasks=JSON.parse(localStorage.getItem('taskflow-v2-tasks')||localStorage.getItem('taskflow-tasks')||'[]')}catch(e){tasks=[]}
+tasks=tasks.map(t=>({...t,priority:t.priority||'medium',category:(!t.category||t.category==='SOFT STUDIO')?'Личное':t.category,project:t.project||'',reminder:t.reminder!==false,repeat:t.repeat||'none',subtasks:Array.isArray(t.subtasks)?t.subtasks:[],created:t.created||Date.now(),notes:t.notes||'',archivedAt:t.archivedAt||null,order:Number.isFinite(t.order)?t.order:0}));
+let categories=['Личное','Работа','Учёба','Другое'];
+try{const saved=JSON.parse(localStorage.getItem('taskflow-categories')||'[]');categories=[...new Set([...categories,...saved.filter(x=>x&&x!=='SOFT STUDIO')])]}catch(e){}
+let editingId=null;
+let customTemplates=[];try{customTemplates=JSON.parse(localStorage.getItem('taskflow-custom-templates')||'[]')}catch(e){customTemplates=[]}
+let undoSnapshot=null;
+function saveCategories(){localStorage.setItem('taskflow-categories',JSON.stringify(categories))}
+function fillCategories(){['taskCategory','editCategory'].forEach(id=>{const el=$(id);if(!el)return;const current=el.value;el.innerHTML='';categories.forEach(cat=>{const opt=document.createElement('option');opt.value=cat;opt.textContent=cat;el.appendChild(opt)});if(categories.includes(current))el.value=current});const f=$('categoryFilter');if(f){const v=f.value;f.innerHTML='<option value="">Все категории</option>';categories.forEach(cat=>{const o=document.createElement('option');o.value=cat;o.textContent=cat;f.appendChild(o)});f.value=v}}
+function fillProjectFilter(){const f=$('projectFilter');if(!f)return;const v=f.value,projects=[...new Set(tasks.map(t=>(t.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));f.innerHTML='<option value="">Все проекты</option>';projects.forEach(project=>{const o=document.createElement('option');o.value=project;o.textContent=project;f.appendChild(o)});f.value=v}
+fillCategories();
+let filter='all',selectedDate='',calendarDate=new Date();const notified=new Set();
+const rank={high:0,medium:1,low:2},priorityNames={high:'Высокий',medium:'Средний',low:'Низкий'};
+let supabaseClient = null;
+let currentUserId = null;
+let syncTimer = null;
+let isApplyingCloud = false;
+let cloudReady = false;
+function save(){
+ localStorage.setItem('taskflow-v2-tasks',JSON.stringify(tasks));
+ if(currentUserId && cloudReady && !isApplyingCloud){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>syncTasksToCloud(),450);
+ }
+}
+async function syncTasksToCloud(){
+ if(!supabaseClient||!currentUserId||!cloudReady)return;
+ const status=$('syncStatus');
+ try{
+  if(status)status.textContent='Сохраняем задачи в облаке…';
+  const rows=[...tasks.map(t=>({user_id:currentUserId,id:String(t.id),task_data:t,updated_at:new Date().toISOString()})),...customTemplates.map(t=>({user_id:currentUserId,id:'__template__'+String(t.id),task_data:{__taskflowType:'template',...t},updated_at:new Date().toISOString()}))];
+  if(rows.length){
+   const {error}=await supabaseClient.from('taskflow_tasks').upsert(rows,{onConflict:'user_id,id'});
+   if(error)throw error;
+   const ids=[...tasks.map(t=>String(t.id)),...customTemplates.map(t=>'__template__'+String(t.id))];
+   let query=supabaseClient.from('taskflow_tasks').delete().eq('user_id',currentUserId);
+   if(ids.length)query=query.not('id','in','('+ids.map(id=>'"'+id.replace(/"/g,'')+'"').join(',')+')');
+   const {error:deleteError}=await query;
+   if(deleteError)throw deleteError;
+  }else{
+   const {error}=await supabaseClient.from('taskflow_tasks').delete().eq('user_id',currentUserId);
+   if(error)throw error;
+  }
+  if(status)status.textContent='✓ Задачи синхронизированы';
+ }catch(err){
+  if(status)status.textContent='Не удалось синхронизировать: '+(err.message||'проверь таблицу и RLS в Supabase');
+ }
+}
+async function loadUserTasks(userId){
+ currentUserId=userId;cloudReady=false;
+ const status=$('syncStatus');if(status)status.textContent='Загружаем задачи из облака…';
+ try{
+  const {data,error}=await supabaseClient.from('taskflow_tasks').select('id,task_data').eq('user_id',userId);
+  if(error)throw error;
+  isApplyingCloud=true;
+  if(data && data.length){
+   const records=data.map(row=>row.task_data).filter(Boolean);
+   tasks=records.filter(x=>x.__taskflowType!=='template');
+   customTemplates=records.filter(x=>x.__taskflowType==='template').map(({__taskflowType,...x})=>x);
+   localStorage.setItem('taskflow-v2-tasks',JSON.stringify(tasks));
+   localStorage.setItem('taskflow-custom-templates',JSON.stringify(customTemplates));
+  }else if(tasks.length){
+   // First login: move existing local tasks into the user's cloud account.
+  }
+  isApplyingCloud=false;cloudReady=true;
+  render();drawCalendar();
+  if(data && data.length){if(status)status.textContent='✓ Задачи загружены из облака';}
+  else if(tasks.length||customTemplates.length){await syncTasksToCloud();}
+  else if(status)status.textContent='Облачное хранилище подключено. Добавь первую задачу.';
+ }catch(err){
+  isApplyingCloud=false;cloudReady=false;
+  if(status)status.textContent='Ошибка облачного хранилища: '+(err.message||'проверь SQL-настройку');
+ }
+}
+function dayKey(value){const d=new Date(value);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function render(){
+refreshExportProjects();
+const visibleTasks=tasks.filter(t=>!t.archivedAt);const now=new Date(),todayStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()),weekStart=new Date(todayStart);weekStart.setDate(weekStart.getDate()-6);const monthStart=new Date(now.getFullYear(),now.getMonth(),1);const overdue=visibleTasks.filter(t=>!t.done&&t.date&&new Date(t.date)<now);const done=visibleTasks.filter(t=>t.done).length;const percent=visibleTasks.length?Math.round(done/visibleTasks.length*100):0;
+$('remaining').textContent=visibleTasks.filter(t=>!t.done).length;$('completed').textContent=done;$('highCount').textContent=visibleTasks.filter(t=>!t.done&&t.priority==='high').length;
+$('weekDone').textContent=visibleTasks.filter(t=>t.done&&t.completedAt&&new Date(t.completedAt)>=weekStart).length;$('monthDone').textContent=visibleTasks.filter(t=>t.done&&t.completedAt&&new Date(t.completedAt)>=monthStart).length;$('overdueCount').textContent=overdue.length;$('completionLabel').textContent=percent+'%';$('completionBar').style.width=percent+'%';const projects=[...new Set(tasks.map(t=>(t.project||'').trim()).filter(Boolean))];$('projectSummary').textContent=projects.length?projects.length+' проекта: '+projects.join(' · '):'Добавляй название проекта к задачам, чтобы видеть их группировку здесь.';
+fillProjectFilter();
+let shown=tasks.filter(t=>!t.archivedAt).filter(t=>filter==='all'||(filter==='active'?!t.done:filter==='done'?t.done:filter==='overdue'?!t.done&&t.date&&new Date(t.date)<now:false));
+const q=$('searchInput').value.trim().toLowerCase();if(q)shown=shown.filter(t=>(t.title+' '+(t.category||'')+' '+(t.project||'')).toLowerCase().includes(q));
+const cat=$('categoryFilter').value,proj=$('projectFilter').value;if(cat)shown=shown.filter(t=>(t.category||'Личное')===cat);if(proj)shown=shown.filter(t=>(t.project||'')===proj);
+if(selectedDate)shown=shown.filter(t=>t.date&&dayKey(t.date)===selectedDate);
+const sort=$('sortSelect').value;shown.sort((a,b)=>sort==='priority'?(rank[a.priority]-rank[b.priority])||((a.date||'').localeCompare(b.date||'')):sort==='date'?((a.date||'9999').localeCompare(b.date||'9999')):(b.created-a.created));
+if(sort==='manual')shown.sort((a,b)=>(a.order||0)-(b.order||0));
+$('taskList').innerHTML='';
+if(!shown.length){$('taskList').innerHTML='<div class="empty">Задач не найдено.<br>Попробуй изменить поиск или фильтр.</div>';return}
+shown.forEach(t=>{const card=document.createElement('div');card.className='task-card'+(t.done?' done':'');const check=document.createElement('input');check.type='checkbox';check.className='check';check.checked=t.done;check.addEventListener('change',()=>{if(check.checked&&t.repeat&&t.repeat!=='none'&&t.date){const next=new Date(t.date);if(t.repeat==='daily')next.setDate(next.getDate()+1);if(t.repeat==='weekly')next.setDate(next.getDate()+7);if(t.repeat==='monthly')next.setMonth(next.getMonth()+1);tasks.push({...t,id:String(Date.now())+Math.random(),date:next.toISOString().slice(0,16),done:false,completedAt:null,created:Date.now()});t.repeat='none'}t.done=check.checked;t.completedAt=check.checked?new Date().toISOString():null;save();render();drawCalendar()});const main=document.createElement('div');main.className='task-main';const title=document.createElement('div');title.className='task-title';title.textContent=t.title;main.appendChild(title);const meta=document.createElement('div');meta.className='task-meta';const p=document.createElement('span');p.className='priority '+t.priority;p.textContent='● '+priorityNames[t.priority];meta.appendChild(p);const c=document.createElement('span');c.className='category';c.textContent=t.category||'Личное';meta.appendChild(c);if(t.project){const pr=document.createElement('span');pr.className='category';pr.textContent='▣ '+t.project;meta.appendChild(pr)}if(t.date){const due=new Date(t.date);if(!t.done&&due<new Date()){const late=document.createElement('span');late.className='priority high';late.textContent='Просрочено';meta.appendChild(late)}const d=document.createElement('span');d.textContent='◷ '+new Date(t.date).toLocaleString('ru-RU',{dateStyle:'medium',timeStyle:'short'});meta.appendChild(d)}if(t.repeat&&t.repeat!=='none'){const r=document.createElement('span');r.textContent='↻ '+({daily:'Ежедневно',weekly:'Еженедельно',monthly:'Ежемесячно'}[t.repeat]||'Повтор');meta.appendChild(r)}main.appendChild(meta);if(t.notes){const note=document.createElement('div');note.className='task-note';note.textContent=t.notes;main.appendChild(note)}if(!Array.isArray(t.subtasks))t.subtasks=[];if(t.subtasks.length){const subWrap=document.createElement('div');subWrap.className='subtasks';t.subtasks.forEach((sub,idx)=>{const row=document.createElement('label');row.className='subtask-row'+(sub.done?' done':'');const cb=document.createElement('input');cb.type='checkbox';cb.checked=!!sub.done;cb.addEventListener('change',()=>{t.subtasks[idx].done=cb.checked;save();render()});const txt=document.createElement('span');txt.textContent=sub.title;row.append(cb,txt);subWrap.appendChild(row)});main.appendChild(subWrap)}const subTools=document.createElement('div');subTools.className='subtask-tools';const addSub=document.createElement('button');addSub.className='edit';addSub.textContent='＋ Подзадача';addSub.addEventListener('click',()=>{const title=prompt('Название подзадачи:');if(!title||!title.trim())return;t.subtasks.push({id:String(Date.now())+Math.random(),title:title.trim().slice(0,100),done:false});save();render()});subTools.appendChild(addSub);main.appendChild(subTools);const actions=document.createElement('div');actions.className='task-actions';const edit=document.createElement('button');edit.className='edit';edit.textContent='Изменить';edit.addEventListener('click',()=>openEdit(t));const del=document.createElement('button');del.className='delete';del.textContent='×';del.setAttribute('aria-label','Удалить задачу');del.textContent='⌫';del.setAttribute('aria-label','В архив');del.title='Переместить в архив';del.addEventListener('click',()=>{t.archivedAt=new Date().toISOString();save();render();renderArchive();drawCalendar()});const noteBtn=document.createElement('button');noteBtn.className='edit';noteBtn.textContent='Заметка';noteBtn.addEventListener('click',()=>{const v=prompt('Заметка к задаче:',t.notes||'');if(v===null)return;t.notes=v.trim();save();render()});const order=document.createElement('div');order.className='task-order';const up=document.createElement('button');up.textContent='↑';up.title='Выше';up.addEventListener('click',()=>moveTask(t.id,-1));const down=document.createElement('button');down.textContent='↓';down.title='Ниже';down.addEventListener('click',()=>moveTask(t.id,1));order.append(up,down);actions.append(noteBtn,edit,del,order);card.append(check,main,actions);$('taskList').appendChild(card)})
+}
+function moveTask(id,delta){const active=tasks.filter(t=>!t.archivedAt).sort((a,b)=>(a.order||0)-(b.order||0));const i=active.findIndex(t=>t.id===id),j=i+delta;if(i<0||j<0||j>=active.length)return;[active[i].order,active[j].order]=[active[j].order||0,active[i].order||0];active.forEach((t,k)=>t.order=k);save();render()}
+function renderArchive(){const box=$('archiveList');if(!box)return;box.innerHTML='';const archived=tasks.filter(t=>t.archivedAt).sort((a,b)=>new Date(b.archivedAt)-new Date(a.archivedAt));if(!archived.length){box.innerHTML='<div class="empty">Архив пока пуст.</div>';return}archived.forEach(t=>{const row=document.createElement('div');row.className='archive-row';const title=document.createElement('span');title.textContent=t.title;const actions=document.createElement('div');actions.style.display='flex';actions.style.gap='6px';const restore=document.createElement('button');restore.className='edit';restore.textContent='Восстановить';restore.addEventListener('click',()=>{t.archivedAt=null;save();render();renderArchive()});const remove=document.createElement('button');remove.className='edit';remove.textContent='Удалить';remove.addEventListener('click',()=>{undoSnapshot={...t};tasks=tasks.filter(x=>x.id!==t.id);$('undoAction').disabled=false;save();renderArchive();render()});actions.append(restore,remove);row.append(title,actions);box.append(row)})}
+function runAutoArchive(){const days=Number(localStorage.getItem('taskflow-auto-archive')||0);if(!days)return;const cutoff=Date.now()-days*86400000;let changed=false;tasks.forEach(t=>{if(t.done&&!t.archivedAt&&t.completedAt&&new Date(t.completedAt).getTime()<cutoff){t.archivedAt=new Date(t.completedAt).toISOString();changed=true}});if(changed)save()}
+function refreshCustomTemplates(){const sel=$('customTemplateSelect');if(!sel)return;const v=sel.value;sel.innerHTML='<option value="">Выбери свой шаблон</option>';customTemplates.forEach(t=>{const o=document.createElement('option');o.value=t.id;o.textContent=t.name;sel.append(o)});sel.value=customTemplates.some(t=>String(t.id)===v)?v:''}
+function persistTemplates(){localStorage.setItem('taskflow-custom-templates',JSON.stringify(customTemplates));if(currentUserId&&cloudReady)syncTasksToCloud();refreshCustomTemplates()}
+function drawCalendar(){
+const y=calendarDate.getFullYear(),m=calendarDate.getMonth();$('monthLabel').textContent=new Date(y,m,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});
+const grid=$('calendar');grid.innerHTML='';['Пн','Вт','Ср','Чт','Пт','Сб','Вс'].forEach(x=>{const n=document.createElement('div');n.className='day-name';n.textContent=x;grid.appendChild(n)});
+const first=(new Date(y,m,1).getDay()+6)%7,days=new Date(y,m+1,0).getDate(),prevDays=new Date(y,m,0).getDate();
+for(let i=0;i<42;i++){let dateNum,monthOffset=0;if(i<first){dateNum=prevDays-first+i+1;monthOffset=-1}else if(i>=first+days){dateNum=i-first-days+1;monthOffset=1}else dateNum=i-first+1;const date=new Date(y,m+monthOffset,dateNum),key=dayKey(date);const b=document.createElement('button');b.className='day'+(monthOffset?' muted-day':'')+(key===dayKey(new Date())?' today':'')+(key===selectedDate?' selected':'')+(tasks.some(t=>!t.archivedAt&&t.date&&dayKey(t.date)===key)?' has-task':'');b.textContent=dateNum;b.addEventListener('click',()=>{selectedDate=key;calendarDate=new Date(date.getFullYear(),date.getMonth(),1);$('calendarNote').textContent='Задачи на '+date.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})+'.';drawCalendar();render()});grid.appendChild(b)}
+}
+$('taskForm').addEventListener('submit',e=>{e.preventDefault();const title=$('taskInput').value.trim();if(!title)return;tasks.push({id:String(Date.now())+Math.random(),title,priority:$('taskPriority').value,category:$('taskCategory').value,project:$('taskProject').value.trim(),date:$('taskDate').value,reminder:$('reminder').checked,repeat:$('repeatSelect').value,done:false,created:Date.now()});$('taskInput').value='';$('taskProject').value='';$('taskDate').value='';$('repeatSelect').value='none';save();render();drawCalendar()});
+document.querySelectorAll('.filter').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.filter').forEach(x=>x.classList.toggle('active',x===b));render()}));
+$('sortSelect').addEventListener('change',render);$('searchInput').addEventListener('input',render);$('categoryFilter').addEventListener('change',render);$('projectFilter').addEventListener('change',render);
+$('prevMonth').addEventListener('click',()=>{calendarDate.setMonth(calendarDate.getMonth()-1);drawCalendar()});$('nextMonth').addEventListener('click',()=>{calendarDate.setMonth(calendarDate.getMonth()+1);drawCalendar()});
+$('clearDate').addEventListener('click',()=>{selectedDate='';$('calendarNote').textContent='Показаны задачи на все даты.';drawCalendar();render()});
+function setTheme(theme){document.body.classList.toggle('dark',theme==='dark');$('themeBtn').textContent=theme==='dark'?'☀ Светлая тема':'☾ Тёмная тема';localStorage.setItem('taskflow-theme',theme);document.querySelector('meta[name="theme-color"]').content=theme==='dark'?'#11101a':'#f8f7ff'}
+setTheme(localStorage.getItem('taskflow-theme')||'light');$('themeBtn').addEventListener('click',()=>setTheme(document.body.classList.contains('dark')?'light':'dark'));
+$('notifyBtn').addEventListener('click',async()=>{if(!('Notification'in window)){alert('Этот браузер не поддерживает уведомления.');return}const permission=await Notification.requestPermission();alert(permission==='granted'?'Уведомления включены. Оставляй TaskFlow открытым, чтобы получать напоминания.':'Разрешение не выдано. Проверь настройки браузера.')});
+function checkReminders(){if(!('Notification'in window)||Notification.permission!=='granted')return;const now=Date.now();tasks.forEach(t=>{if(t.done||!t.date||!t.reminder||notified.has(t.id))return;const due=new Date(t.date).getTime(),remindAt=due-10*60*1000;if(now>=remindAt&&now<due+60*1000){new Notification('TaskFlow — скоро задача',{body:t.title+' · '+new Date(t.date).toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})});notified.add(t.id)}})}
+function openEdit(t){editingId=t.id;$('editTitle').value=t.title;$('editPriority').value=t.priority;$('editCategory').value=t.category||'Личное';$('editProject').value=t.project||'';$('editNotes').value=t.notes||'';$('editDate').value=t.date||'';$('editRepeat').value=t.repeat||'none';$('editReminder').value=t.reminder?'yes':'no';$('editBackdrop').classList.add('open')}
+$('cancelEdit').addEventListener('click',()=>$('editBackdrop').classList.remove('open'));
+$('editBackdrop').addEventListener('click',e=>{if(e.target===$('editBackdrop'))$('editBackdrop').classList.remove('open')});
+$('editForm').addEventListener('submit',e=>{e.preventDefault();const t=tasks.find(x=>x.id===editingId);if(!t)return;t.title=$('editTitle').value.trim();t.priority=$('editPriority').value;t.category=$('editCategory').value;t.project=$('editProject').value.trim();t.notes=$('editNotes').value.trim();t.date=$('editDate').value;t.repeat=$('editRepeat').value;t.reminder=$('editReminder').value==='yes';save();$('editBackdrop').classList.remove('open');render();drawCalendar()});
+$('addCategoryBtn').addEventListener('click',()=>{const name=prompt('Как назвать новую категорию?');if(!name)return;const clean=name.trim().slice(0,24);if(!clean||clean.toLowerCase()==='soft studio')return;if(categories.some(x=>x.toLowerCase()===clean.toLowerCase())){alert('Такая категория уже есть.');return}categories.push(clean);saveCategories();fillCategories();$('taskCategory').value=clean});
+
+document.querySelectorAll('#mobileNav button').forEach(button=>{
+ button.addEventListener('click',()=>{
+  const target=document.getElementById(button.dataset.target);
+  if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  document.querySelectorAll('#mobileNav button').forEach(b=>b.classList.toggle('active',b===button));
+ });
+});
+
+
+// --- Личный кабинет и авторизация ---
+const SUPABASE_URL = 'https://zdpgpvyyejcvalvwocqh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_h98qrsAM-A6Wf6RY4vPPSw_thMyJUiN';
+let authMode = 'login';
+
+function setAuthMode(mode){
+ authMode=mode;
+ $('showLogin').classList.toggle('active',mode==='login');
+ $('showSignup').classList.toggle('active',mode==='signup');
+ $('nameField').style.display=mode==='signup'?'block':'none';
+ $('authPassword').autocomplete=mode==='signup'?'new-password':'current-password';
+ $('authSubmit').textContent=mode==='signup'?'Создать аккаунт':'Войти';
+ $('authStatus').textContent='';
+}
+function openAccount(){
+ $('accountBackdrop').classList.add('open');
+ if(supabaseClient){supabaseClient.auth.getSession().then(({data})=>updateAccount(data.session));}
+}
+function updateAccount(session){
+ const signed=!!session?.user;
+ $('accountGuest').style.display=signed?'none':'block';
+ $('accountSignedIn').style.display=signed?'block':'none';
+ $('accountBtn').textContent=signed?'Мой аккаунт':'Войти';
+ if(signed){
+  const user=session.user, name=user.user_metadata?.display_name||user.email?.split('@')[0]||'Пользователь';
+  $('profileName').textContent=name;
+  $('profileEmail').textContent=user.email||'';
+  $('profileAvatar').textContent=(name.trim()[0]||'T').toUpperCase();
+  $('profileTotal').textContent=tasks.length;
+  $('profileDone').textContent=tasks.filter(t=>t.done).length;
+  $('profileActive').textContent=tasks.filter(t=>!t.done).length;
+ }
+}
+$('accountBtn').addEventListener('click',openAccount);
+$('accountClose').addEventListener('click',()=>$('accountBackdrop').classList.remove('open'));
+$('accountBackdrop').addEventListener('click',e=>{if(e.target===$('accountBackdrop'))$('accountBackdrop').classList.remove('open')});
+$('showLogin').addEventListener('click',()=>setAuthMode('login'));
+$('showSignup').addEventListener('click',()=>setAuthMode('signup'));
+$('togglePassword').addEventListener('click',()=>{
+ const field=$('authPassword'),show=field.type==='password';
+ field.type=show?'text':'password';
+ $('togglePassword').textContent=show?'Скрыть':'Показать';
+ $('togglePassword').setAttribute('aria-label',show?'Скрыть пароль':'Показать пароль');
+ $('togglePassword').setAttribute('aria-pressed',String(show));
+});
+$('authForm').addEventListener('submit',async e=>{
+ e.preventDefault();
+ if(!supabaseClient){$('authStatus').textContent='Не удалось подключиться к Supabase. Обнови страницу и проверь интернет.';return;}
+ const email=$('authEmail').value.trim(),password=$('authPassword').value;
+ const displayName=$('authName').value.trim();
+ $('authSubmit').disabled=true;
+ $('authStatus').textContent=authMode==='signup'?'Создаём аккаунт…':'Выполняем вход…';
+ try{
+  let result;
+  if(authMode==='signup'){
+   result=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:displayName||email.split('@')[0]}}});
+  }else{
+   result=await supabaseClient.auth.signInWithPassword({email,password});
+  }
+  if(result.error) throw result.error;
+  if(authMode==='signup'){
+   if(result.data.session){
+    updateAccount(result.data.session);
+    await loadUserTasks(result.data.session.user.id);
+    $('authForm').reset();
+    $('authPassword').type='password';$('togglePassword').textContent='Показать';$('togglePassword').setAttribute('aria-pressed','false');
+    $('authStatus').textContent='';
+   }else if(result.data.user){
+    $('authStatus').textContent='Аккаунт создан, но Supabase требует подтверждение почты. Чтобы вход работал без писем, отключи Confirm email в Authentication → Providers → Email.';
+   }else{
+    $('authStatus').textContent='Supabase не вернул сессию. Проверь настройки регистрации проекта.';
+   }
+  }else{
+   if(!result.data.session) throw new Error('Вход не завершён: Supabase не вернул активную сессию.');
+   updateAccount(result.data.session);
+   await loadUserTasks(result.data.session.user.id);
+   $('authForm').reset();
+   $('authPassword').type='password';$('togglePassword').textContent='Показать';$('togglePassword').setAttribute('aria-pressed','false');
+   $('authStatus').textContent='';
+  }
+ }catch(err){
+  const msg=String(err?.message||'Не удалось выполнить действие.');
+  if(/invalid login credentials/i.test(msg)) $('authStatus').textContent='Неверная почта или пароль. Если аккаунта ещё нет — сначала зарегистрируйся.';
+  else if(/user already registered/i.test(msg)) $('authStatus').textContent='Этот адрес уже зарегистрирован. Переключись на вкладку «Вход».';
+  else if(/password should be at least/i.test(msg)) $('authStatus').textContent='Пароль слишком короткий. Используй не менее 8 символов.';
+  else $('authStatus').textContent=msg;
+ }finally{$('authSubmit').disabled=false;}
+});
+$('signOutBtn').addEventListener('click',async()=>{
+ if(!supabaseClient)return;
+ clearTimeout(syncTimer);
+ if(currentUserId&&cloudReady)await syncTasksToCloud();
+ const {error}=await supabaseClient.auth.signOut();
+ if(error){alert(error.message);return;}
+ currentUserId=null;cloudReady=false;clearTimeout(syncTimer);
+ tasks=[];localStorage.setItem('taskflow-v2-tasks','[]');render();drawCalendar();
+ updateAccount(null);
+});
+if(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase?.createClient){
+ try{
+  supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
+  supabaseClient.auth.getSession().then(async ({data,error})=>{
+   if(error) $('authStatus').textContent='Не удалось восстановить вход: '+error.message;
+   updateAccount(data?.session||null);
+   if(data?.session?.user) await loadUserTasks(data.session.user.id);
+  }).catch(err=>{$('authStatus').textContent='Ошибка подключения: '+(err.message||'проверь интернет');});
+  supabaseClient.auth.onAuthStateChange((_event,session)=>updateAccount(session));
+ }catch(err){
+  updateAccount(null);
+  $('backendNote').textContent='Не удалось запустить Supabase. Проверь адрес проекта и публичный ключ.';
+ }
+}else{
+ updateAccount(null);
+ $('backendNote').textContent='Supabase не подключён. Проверь адрес проекта и публичный Publishable Key в коде.';
+}
+
+function refreshExportProjects(){const el=$('exportProject');if(!el)return;const current=el.value;const projects=[...new Set(tasks.map(t=>(t.project||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ru'));el.innerHTML='<option value="">Все задачи</option>';projects.forEach(x=>{const o=document.createElement('option');o.value=x;o.textContent=x;el.appendChild(o)});el.value=projects.includes(current)?current:''}
+function downloadFile(name,content,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function exportTasks(projectOnly=false){const project=$('exportProject').value;return tasks.filter(t=>!projectOnly||!project||t.project===project)}
+$('exportJson').addEventListener('click',()=>{const data={app:'TaskFlow',version:14,exportedAt:new Date().toISOString(),categories,tasks};downloadFile('taskflow-backup-'+new Date().toISOString().slice(0,10)+'.json',JSON.stringify(data,null,2),'application/json');$('toolsStatus').textContent='Резервная копия подготовлена.'});
+$('exportCsv').addEventListener('click',()=>{const rows=[['Название','Категория','Проект','Приоритет','Срок','Выполнено','Подзадачи'] ,...tasks.map(t=>[t.title,t.category||'',t.project||'',priorityNames[t.priority]||t.priority,t.date||'',t.done?'Да':'Нет',(t.subtasks||[]).map(x=>(x.done?'[x] ':'[ ] ')+x.title).join(' | ')])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(';')).join('\r\n');downloadFile('taskflow-tasks.csv',csv,'text/csv;charset=utf-8');$('toolsStatus').textContent='CSV-файл подготовлен.'});
+$('shareProject').addEventListener('click',()=>{const project=$('exportProject').value;if(!project){$('toolsStatus').textContent='Сначала выбери конкретный проект для передачи.';return}const selected=tasks.filter(t=>t.project===project);const data={app:'TaskFlow',type:'project-transfer',version:14,project,exportedAt:new Date().toISOString(),tasks:selected};downloadFile('taskflow-project-'+project.replace(/[^\wа-яё-]+/gi,'_')+'.json',JSON.stringify(data,null,2),'application/json');$('toolsStatus').textContent='Файл проекта создан. Другой пользователь сможет импортировать его в TaskFlow.'});
+$('importBtn').addEventListener('click',()=>$('importFile').click());
+$('importFile').addEventListener('change',async e=>{const file=e.target.files?.[0];if(!file)return;try{const data=JSON.parse(await file.text());const incoming=Array.isArray(data)?data:data.tasks;if(!Array.isArray(incoming))throw new Error('В файле нет списка задач.');const clean=incoming.filter(t=>t&&typeof t.title==='string'&&t.title.trim()).map(t=>({...t,id:String(Date.now())+Math.random(),subtasks:Array.isArray(t.subtasks)?t.subtasks:[],created:Date.now()}));if(!clean.length)throw new Error('В файле нет подходящих задач.');if(!confirm('Импортировать '+clean.length+' задач? Существующие задачи сохранятся.'))return;tasks.push(...clean);save();render();drawCalendar();refreshExportProjects();$('toolsStatus').textContent='Импортировано задач: '+clean.length+'.';}catch(err){$('toolsStatus').textContent='Не удалось импортировать: '+err.message}finally{e.target.value=''}});
+const taskTemplates={study:['Составить план на неделю','Повторить конспекты','Выполнить домашние задания','Подготовиться к контрольной'],project:['Определить цель проекта','Составить список этапов','Подготовить материалы','Проверить результат'],content:['Выбрать тему публикации','Подготовить сценарий','Создать визуальные материалы','Опубликовать и проверить результат']};
+$('applyTemplate').addEventListener('click',()=>{const key=$('templateSelect').value;if(!key){$('toolsStatus').textContent='Сначала выбери шаблон.';return}const project=prompt('К какому проекту добавить задачи? Можно оставить пустым:');if(project===null)return;const items=taskTemplates[key];items.forEach(title=>tasks.push({id:String(Date.now())+Math.random(),title,priority:'medium',category:key==='study'?'Учёба':'Работа',project:project.trim().slice(0,40),date:'',reminder:false,repeat:'none',subtasks:[],done:false,created:Date.now()}));save();render();drawCalendar();refreshExportProjects();$('toolsStatus').textContent='Добавлено задач из шаблона: '+items.length+'.'});
+function openTemplateTaskPicker(){
+ const name=$('customTemplateName').value.trim();
+ if(!name){$('toolsStatus').textContent='Введи название шаблона.';return}
+ const source=tasks.filter(t=>!t.archivedAt);
+ if(!source.length){$('toolsStatus').textContent='Сначала добавь задачи, которые войдут в шаблон.';return}
+ const list=$('templateTaskChoices');list.innerHTML='';
+ source.forEach(t=>{
+  const label=document.createElement('label');
+  label.style.cssText='display:flex;align-items:flex-start;gap:9px;padding:8px;border:1px solid var(--line);border-radius:10px;margin:0;color:var(--text);font-size:12px';
+  const cb=document.createElement('input');cb.type='checkbox';cb.value=String(t.id);cb.checked=true;cb.style.cssText='width:16px;height:16px;flex:none;margin:1px 0 0';
+  const text=document.createElement('span');text.textContent=t.title+(t.project?' · '+t.project:'');
+  label.append(cb,text);list.appendChild(label);
+ });
+ $('templatePicker').style.display='block';
+ $('toolsStatus').textContent='Отметь только те задачи, которые хочешь сохранить.';
+}
+$('saveCustomTemplate').addEventListener('click',openTemplateTaskPicker);
+$('cancelTemplateSelection').addEventListener('click',()=>{$('templatePicker').style.display='none'});
+$('confirmCustomTemplate').addEventListener('click',()=>{
+ const name=$('customTemplateName').value.trim();
+ const selectedIds=[...$('templateTaskChoices').querySelectorAll('input[type="checkbox"]:checked')].map(x=>x.value);
+ if(!name){$('toolsStatus').textContent='Введи название шаблона.';return}
+ if(!selectedIds.length){$('toolsStatus').textContent='Выбери хотя бы одну задачу.';return}
+ const selected=new Set(selectedIds);
+ const source=tasks.filter(t=>!t.archivedAt&&selected.has(String(t.id)));
+ const id=String(Date.now());
+ customTemplates.push({id,name,items:source.map(t=>({title:t.title,priority:t.priority,category:t.category,subtasks:(t.subtasks||[]).map(x=>x.title),notes:t.notes||''}))});
+ persistTemplates();$('customTemplateName').value='';$('templatePicker').style.display='none';
+ $('toolsStatus').textContent='Шаблон «'+name+'» сохранён: '+source.length+' задач.';
+});
+$('applyCustomTemplate').addEventListener('click',()=>{const tpl=customTemplates.find(t=>String(t.id)===$('customTemplateSelect').value);if(!tpl){$('toolsStatus').textContent='Выбери свой шаблон.';return}const project=prompt('Название проекта для новых задач (необязательно):');if(project===null)return;tpl.items.forEach((x,i)=>tasks.push({id:String(Date.now())+Math.random(),title:x.title,priority:x.priority||'medium',category:x.category||'Личное',project:project.trim().slice(0,40),date:'',reminder:false,repeat:'none',subtasks:(x.subtasks||[]).map(title=>({id:String(Date.now())+Math.random(),title,done:false})),notes:x.notes||'',done:false,created:Date.now(),order:tasks.length+i}));save();render();drawCalendar();$('toolsStatus').textContent='Добавлено задач: '+tpl.items.length+'.'});
+$('deleteCustomTemplate').addEventListener('click',()=>{const id=$('customTemplateSelect').value;if(!id){$('toolsStatus').textContent='Выбери шаблон для удаления.';return}const tpl=customTemplates.find(t=>String(t.id)===id);if(!confirm('Удалить шаблон «'+tpl.name+'»?'))return;customTemplates=customTemplates.filter(t=>String(t.id)!==id);persistTemplates();$('toolsStatus').textContent='Шаблон удалён.'});
+$('autoArchiveDays').value=localStorage.getItem('taskflow-auto-archive')||'0';$('autoArchiveDays').addEventListener('change',()=>{localStorage.setItem('taskflow-auto-archive',$('autoArchiveDays').value);runAutoArchive();render();renderArchive()});
+$('undoAction').addEventListener('click',()=>{if(!undoSnapshot)return;tasks.push(undoSnapshot);undoSnapshot=null;$('undoAction').disabled=true;save();render();renderArchive()});
+refreshCustomTemplates();runAutoArchive();refreshExportProjects();
+render();renderArchive();drawCalendar();setInterval(checkReminders,15000);
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol !== 'file:') {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(err => console.warn('PWA service worker:', err));
+  });
+}
+</script>
+</body></html>
