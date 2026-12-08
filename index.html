@@ -311,7 +311,7 @@ $('authForm').addEventListener('submit',async e=>{
  try{
   let result;
   if(authMode==='signup'){
-   result=await supabaseClient.auth.signUp({email,password,options:{data:{display_name:displayName||email.split('@')[0]}}});
+   result=await supabaseClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname,data:{display_name:displayName||email.split('@')[0]}}});
   }else{
    result=await supabaseClient.auth.signInWithPassword({email,password});
   }
